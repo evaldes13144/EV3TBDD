@@ -1,0 +1,379 @@
+=================================================================
+INICIO DE PRUEBAS CRUD — PROYECTO INVENTARIO TELECOMUNICACIONES
+=================================================================
+
+--- [1. CREATE] Alta de nuevo equipo con esquema polimórfico ---
+Equipo RED-099 insertado con _id: 6b1003a79e1d6089b26f65d6
+Herramienta HER-003 (sin numero_serie) insertada con _id: 6b1003a79e1d6089b26f65d7
+
+--- [1.1 CREATE - Validación $jsonSchema] Intento con datos inválidos ---
+Validación $jsonSchema bloqueó la inserción correctamente -> Código 121: Document failed validation
+
+--- [1.2 CREATE - Índice único] Intento de duplicar codigo_inventario ---
+Índice único uk_equipos_codigo bloqueó duplicado -> Código 11000: E11000 duplicate key error collection: telecom_inventario.equipos index: uk_equipos_codigo dup key: { codigo_inventario: "RED-001" }
+
+--- [1.3 CREATE - Préstamos] Registro de préstamos con detalle embebido ---
+Préstamo PREST-2026-0001 registrado (vencido hace 5 días) -> _id: 6b1003a79e1d6089b26f65da
+Préstamo PREST-2026-0002 registrado con 2 ítems (vencido hace 10 días) -> _id: 6b1003a79e1d6089b26f65dc
+
+--- [1.4 CREATE - Regla de negocio] Intento de prestar equipo ya prestado ---
+Control de disponibilidad funcionando -> Equipo RED-002 no existe o no está DISPONIBLE (estado actual: PRESTADO)
+
+--- [2.1 READ] Consulta directa de equipos disponibles en Laboratorio de Redes (sin JOIN) ---
+Cantidad de equipos de red disponibles en Laboratorio de Redes: 5
+[
+  {
+    codigo_inventario: 'INV-56',
+    nombre: 'Router D-LINK',
+    marca: 'D-Link',
+    modelo: 'DWR-M921',
+    estado: 'DISPONIBLE',
+    espacio: {
+      nombre: 'Laboratorio de Redes'
+    }
+  },
+  {
+    codigo_inventario: 'INV-57',
+    nombre: 'DOKING',
+    marca: 'Genérica',
+    modelo: 'WLX-893U3',
+    estado: 'DISPONIBLE',
+    espacio: {
+      nombre: 'Laboratorio de Redes'
+    }
+  },
+  {
+    codigo_inventario: 'INV-58',
+    nombre: 'Switch CISCO',
+    marca: 'Cisco',
+    modelo: 'C1000-24T-4G-L',
+    estado: 'DISPONIBLE',
+    espacio: {
+      nombre: 'Laboratorio de Redes'
+    }
+  },
+  {
+    codigo_inventario: 'INV-72',
+    nombre: 'Switch CISCO',
+    marca: 'Cisco',
+    modelo: 'CATALYST 1000 SERIES',
+    estado: 'DISPONIBLE',
+    espacio: {
+      nombre: 'Laboratorio de Redes'
+    }
+  },
+  {
+    codigo_inventario: 'RED-001',
+    nombre: 'Router',
+    marca: 'Cisco',
+    modelo: '1941',
+    estado: 'DISPONIBLE',
+    espacio: {
+      nombre: 'Laboratorio de Redes'
+    }
+  }
+]
+
+--- [2.2 READ] Consulta sobre atributo polimórfico (equipos con PoE o CPU i5 7ma Gen) ---
+Equipos encontrados por atributos específicos: 7
+[
+  {
+    codigo_inventario: 'INV-17',
+    nombre: 'PC-16',
+    modelo: 'GT770-i5-7th',
+    especificaciones: {
+      formato: 'Desktop Laboratorio',
+      procesador: 'Intel Core i5 7ma Gen',
+      ram_gb: 8,
+      almacenamiento: '240 GB SSD'
+    }
+  },
+  {
+    codigo_inventario: 'INV-18',
+    nombre: 'PC-18',
+    modelo: 'GT770-i5-7th',
+    especificaciones: {
+      formato: 'Desktop Laboratorio',
+      procesador: 'Intel Core i5 7ma Gen',
+      ram_gb: 8,
+      almacenamiento: '240 GB SSD'
+    }
+  },
+  {
+    codigo_inventario: 'INV-2',
+    nombre: 'PC-1',
+    modelo: 'GT770-i5-7th',
+    especificaciones: {
+      formato: 'Desktop Laboratorio',
+      procesador: 'Intel Core i5 7ma Gen',
+      ram_gb: 8,
+      almacenamiento: '240 GB SSD'
+    }
+  },
+  {
+    codigo_inventario: 'INV-3',
+    nombre: 'PC-2',
+    modelo: 'GT770-i5-7th',
+    especificaciones: {
+      formato: 'Desktop Laboratorio',
+      procesador: 'Intel Core i5 7ma Gen',
+      ram_gb: 8,
+      almacenamiento: '240 GB SSD'
+    }
+  },
+  {
+    codigo_inventario: 'INV-4',
+    nombre: 'PC-3',
+    modelo: 'GT770-i5-7th',
+    especificaciones: {
+      formato: 'Desktop Laboratorio',
+      procesador: 'Intel Core i5 7ma Gen',
+      ram_gb: 8,
+      almacenamiento: '240 GB SSD'
+    }
+  },
+  {
+    codigo_inventario: 'INV-9',
+    nombre: 'PC-8',
+    modelo: 'GT770-i5-7th',
+    especificaciones: {
+      formato: 'Desktop Laboratorio',
+      procesador: 'Intel Core i5 7ma Gen',
+      ram_gb: 8,
+      almacenamiento: '240 GB SSD'
+    }
+  },
+  {
+    codigo_inventario: 'RED-099',
+    nombre: 'Switch PoE Laboratorio',
+    modelo: 'Catalyst 2960-X',
+    especificaciones: {
+      capa: 'L2+',
+      puertos_rj45: 48,
+      puertos_poe_plus: 48,
+      presupuesto_poe_watts: 370,
+      uplinks_sfp: 4,
+      administrable: true,
+      soporta_vlan: true
+    }
+  }
+]
+
+--- [2.3 READ] Consulta de préstamos con detalle embebido (reemplaza vista VW_PRESTAMOS sin JOIN) ---
+[
+  {
+    codigo_prestamo: 'PREST-2026-0002',
+    fecha_devolucion_programada: ISODate('2026-11-22T11:40:23.365Z'),
+    estado: 'PRESTADO',
+    solicitante: {
+      nombre_completo: 'Pedro Soto Muñoz',
+      curso: '4° MEDIO A'
+    },
+    items: [
+      {
+        codigo_inventario: 'PC-001',
+        nombre_equipo: 'PC Laboratorio OptiPlex'
+      },
+      {
+        codigo_inventario: 'RED-099',
+        nombre_equipo: 'Switch PoE Laboratorio Catalyst 2960-X'
+      }
+    ]
+  },
+  {
+    codigo_prestamo: 'PREST-2026-0001',
+    fecha_devolucion_programada: ISODate('2026-11-27T11:40:23.351Z'),
+    estado: 'PRESTADO',
+    solicitante: {
+      nombre_completo: 'Juan Pérez González',
+      curso: '3° MEDIO A'
+    },
+    items: [
+      {
+        codigo_inventario: 'RED-002',
+        nombre_equipo: 'Switch Catalyst 1000'
+      }
+    ]
+  }
+]
+
+--- [2.4 READ - Agregación 1] Stock disponible y patrimonio por categoría (equiv. PKG_INVENTARIO) ---
+[
+  {
+    _id: 'COMPUTACIÓN',
+    total_registros: 58,
+    unidades_totales: 58,
+    disponibles: 48,
+    en_reparacion: 8,
+    valor_patrimonial_activo: 450000
+  },
+  {
+    _id: 'EQUIPOS DE RED',
+    total_registros: 31,
+    unidades_totales: 31,
+    disponibles: 11,
+    en_reparacion: 4,
+    valor_patrimonial_activo: 780000
+  },
+  {
+    _id: 'HERRAMIENTAS',
+    total_registros: 2,
+    unidades_totales: 18,
+    disponibles: 2,
+    en_reparacion: 0,
+    valor_patrimonial_activo: 246000
+  },
+  {
+    _id: 'TELEFONIA',
+    total_registros: 1,
+    unidades_totales: 1,
+    disponibles: 0,
+    en_reparacion: 1,
+    valor_patrimonial_activo: 0
+  },
+  {
+    _id: 'ELECTRÓNICA',
+    total_registros: 1,
+    unidades_totales: 5,
+    disponibles: 1,
+    en_reparacion: 0,
+    valor_patrimonial_activo: 150000
+  }
+]
+
+--- [2.5 READ - Agregación 2] Provisión de mantención por recinto (equiv. RECORD/VARRAY EV1) ---
+[
+  {
+    total_unidades: 60,
+    valor_total_clp: 1230000,
+    espacio: 'Laboratorio de Redes',
+    tasa_pct: 15,
+    provision_mantencion_clp: 184500
+  },
+  {
+    total_unidades: 27,
+    valor_total_clp: 396000,
+    espacio: 'Taller de Electrónica',
+    tasa_pct: 10,
+    provision_mantencion_clp: 39600
+  },
+  {
+    total_unidades: 5,
+    valor_total_clp: 0,
+    espacio: 'Laboratorio de Redes (RACK)',
+    tasa_pct: 15,
+    provision_mantencion_clp: 0
+  },
+  {
+    total_unidades: 3,
+    valor_total_clp: 0,
+    espacio: 'Laboratorio de Redes (Gabinete)',
+    tasa_pct: 15,
+    provision_mantencion_clp: 0
+  },
+  {
+    total_unidades: 2,
+    valor_total_clp: 0,
+    espacio: 'Gabinete',
+    tasa_pct: 15,
+    provision_mantencion_clp: 0
+  },
+  {
+    total_unidades: 2,
+    valor_total_clp: 0,
+    espacio: 'Laboratorio de Redes (SHAF)',
+    tasa_pct: 15,
+    provision_mantencion_clp: 0
+  }
+]
+
+--- [3.1 UPDATE - Procesamiento masivo] Marcar préstamos vencidos como ATRASADO ---
+Préstamos vencidos actualizados a ATRASADO: 2
+Eventos AJUSTE_MORA registrados en auditoria_eventos: 2
+
+--- [3.2 UPDATE - $push en arreglo embebido] Ingresar mantención correctiva a RED-001 ---
+Equipo RED-001 actualizado (modifiedCount): 1
+{
+  codigo_inventario: 'RED-001',
+  estado: 'EN REPARACION',
+  mantenciones: [
+    {
+      fecha_ingreso: ISODate('2026-06-15T10:00:00.000Z'),
+      fecha_salida: ISODate('2026-06-16T16:30:00.000Z'),
+      tipo: 'PREVENTIVA',
+      descripcion: 'Respaldo de configuración base y limpieza de chasis',
+      tecnico: 'Encargado de Laboratorio',
+      costo_clp: 0,
+      estado: 'FINALIZADA'
+    },
+    {
+      fecha_ingreso: ISODate('2026-12-02T11:40:23.409Z'),
+      fecha_salida: null,
+      tipo: 'CORRECTIVA',
+      descripcion: 'Reemplazo de fuente de poder y revisión de puerto consola',
+      tecnico: 'Técnico Redes Senior',
+      costo_clp: 45000,
+      estado: 'EN_PROCESO'
+    }
+  ]
+}
+
+--- [3.3 UPDATE - Devolución con operador posicional $] Devolver equipo RED-002 ---
+Devolución de PREST-2026-0001 confirmada (modifiedCount): 1
+
+--- [3.4 UPDATE - Sincronización de dato embebido] Cambiar responsable de Laboratorio de Redes ---
+Documentos sincronizados en Laboratorio de Redes: 60
+
+--- [4.1 DELETE - deleteOne] Inserción y eliminación controlada de equipo temporal ---
+Resultado deleteOne sobre TEST-DEL-01 (deletedCount): 1
+
+--- [4.2 DELETE - deleteMany] Limpieza masiva de eventos temporales de prueba ---
+Eventos temporales eliminados con deleteMany (deletedCount): 2
+
+=================================================================
+RESUMEN FINAL DE ESTADO EN BASE DE DATOS telecom_inventario
+=================================================================
+Total equipos registrados : 93
+Total personas            : 3
+Total préstamos           : 2
+Total usuarios            : 3
+Total eventos auditoría   : 7
+
+Últimos 5 eventos registrados en auditoria_eventos:
+[
+  {
+    fecha_evento: ISODate('2026-12-02T11:40:23.426Z'),
+    tipo_registro: 'AUDITORIA',
+    operacion: 'DELETE',
+    referencia_codigo: 'TEST-DEL-01',
+    descripcion: 'Eliminación física de registro temporal de prueba TEST-DEL-01'
+  },
+  {
+    fecha_evento: ISODate('2026-12-02T11:40:23.419Z'),
+    tipo_registro: 'MOVIMIENTO',
+    operacion: 'DEVOLUCION',
+    referencia_codigo: 'PREST-2026-0001',
+    descripcion: 'Devolución registrada para Switch RED-002; equipo vuelve a DISPONIBLE'
+  },
+  {
+    fecha_evento: ISODate('2026-12-02T11:40:23.404Z'),
+    tipo_registro: 'MOVIMIENTO',
+    operacion: 'AJUSTE_MORA',
+    referencia_codigo: 'PREST-2026-0001',
+    descripcion: 'Detección automática de préstamo vencido para Juan Pérez González'
+  },
+  {
+    fecha_evento: ISODate('2026-12-02T11:40:23.404Z'),
+    tipo_registro: 'MOVIMIENTO',
+    operacion: 'AJUSTE_MORA',
+    referencia_codigo: 'PREST-2026-0002',
+    descripcion: 'Detección automática de préstamo vencido para Pedro Soto Muñoz'
+  },
+  {
+    fecha_evento: ISODate('2026-12-02T11:40:23.369Z'),
+    tipo_registro: 'MOVIMIENTO',
+    operacion: 'PRESTAMO',
+    referencia_codigo: 'PREST-2026-0002',
+    descripcion: 'Préstamo emitido a Pedro Soto Muñoz (PC-001, RED-099)'
+  }
+]
